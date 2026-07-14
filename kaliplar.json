@@ -1,0 +1,75 @@
+[
+  {
+    "id": "tisort-449",
+    "ad": "Tişört · 449 TL",
+    "urunAdi": "tişört",
+    "kategoriYolu": "Giyim > Üst Giyim > T-Shirt",
+    "hedefFiyat": 449,
+    "tolerans": 3,
+    "kampanyaIdleri": [],
+    "haricKelimeler": [
+      "şal",
+      "fular",
+      "aksesuar",
+      "mıknatıslı",
+      "set",
+      "yıkamalı",
+      "polo",
+      "fermuar",
+      "atlet",
+      "uzun kollu",
+      "triko",
+      "çanta",
+      "bez",
+      "paket"
+    ],
+    "komKelimeVar": [
+      "tişört"
+    ],
+    "komKelimeYok": [
+      "set",
+      "polo",
+      "fular",
+      "şal",
+      "mıknatıslı",
+      "paket",
+      "çanta",
+      "bez",
+      "triko",
+      "fermuarlı",
+      "uzun",
+      "uzun kollu",
+      "yıkamalı",
+      "atlet"
+    ],
+    "komisyonBantlari": [
+      {
+        "komMax": 3,
+        "taban": 370
+      },
+      {
+        "komMax": 7,
+        "taban": 380
+      },
+      {
+        "komMax": 12,
+        "taban": 420
+      },
+      {
+        "komMax": 18,
+        "taban": 440
+      },
+      {
+        "komMax": 999,
+        "taban": 459
+      }
+    ],
+    "badgeLimit": 500,
+    "badgeTolerans": 2,
+    "kuponEsik": 650,
+    "kuponTolerans": 2,
+    "kuponTutar": 75,
+    "kuponAltLimit": 0,
+    "kuponAdet": 1000
+  }
+]

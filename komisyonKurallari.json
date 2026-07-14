@@ -1,0 +1,13 @@
+{
+  "_aciklama": "KOMISYON (rate-card) MODU KURALLARI. Program /pricing/rate-card sayfasindaki urunleri okur. Sadece kelimeVar iceren, kelimeYok icermeyen basliklara uygulanir (kisa kollu tisort). Her urunun komisyon bantlarindan hedefFiyat'in dustugu komisyonu bulur; o komisyonun tabanini bulur; yazilacak fiyat = max(hedefFiyat, taban). KURU MODDA sadece raporlar, hicbir seyi guncellemez.",
+  "hedefFiyat": 449,
+  "kelimeVar": ["tişört"],
+  "kelimeYok": ["set", "polo", "fular", "şal", "mıknatıslı", "sweat", "kapüşonlu", "uzun kol", "atlet", "elbise", "şort", "pantolon", "etek", "bere", "şapka", "çocuk"],
+  "bantlar": [
+    { "komMax": 3,   "taban": 370 },
+    { "komMax": 7,   "taban": 380 },
+    { "komMax": 12,  "taban": 420 },
+    { "komMax": 18,  "taban": 440 },
+    { "komMax": 999, "taban": 459 }
+  ]
+}

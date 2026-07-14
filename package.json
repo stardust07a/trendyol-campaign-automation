@@ -1,0 +1,13 @@
+{
+  "name": "trendyol-kampanya-secici",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Trendyol Partner campaign selection and pricing automation",
+  "scripts": {
+    "start": "node server.js",
+    "cli": "node sec.js"
+  },
+  "dependencies": {
+    "playwright": "^1.47.0"
+  }
+}

@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Local authentication and browser state (contains an active seller session)
+tarayici-profili/
+
+# Live, seller-specific configuration
+config.json
+
+# Generated reports, logs, caches, and progress memory
+veriler/raporlar/*
+veriler/loglar/*
+veriler/hafiza/*
+!veriler/README.txt
+
+# Historical local copy/backup; not part of the application source
+otomasyon/
+*.yedek.js
+
+# Environment files and temporary output
+.env
+.env.*
+!.env.example
+*.log
+*.csv
+cache.json
+secilenler.json
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

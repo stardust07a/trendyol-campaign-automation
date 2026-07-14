@@ -1,0 +1,25 @@
+{
+  "_aciklama": "Her satır bir ürün grubu. Program ürün BAŞLIĞINA bakar; 'kelimeler'deki TÜM kelimeler başlıkta geçiyorsa o grubun 'fiyat'ını yazar. Yukarıdan aşağı kontrol edilir -> ÖZEL gruplar üstte olmalı. 'gelismis': true ise o grupta komisyon/Avantajlı/Plus filtresi de uygulanır.",
+  "kurallar": [
+    { "ad": "Şal yaka uzun kollu tişört", "kelimeler": ["şal yaka"], "fiyat": 899, "gelismis": false },
+    { "ad": "Kapüşonlu sweatshirt", "kelimeler": ["kapüşonlu"], "fiyat": 899, "gelismis": false },
+    { "ad": "Kapüşonlu (hoodie)", "kelimeler": ["hoodie"], "fiyat": 899, "gelismis": false },
+    { "ad": "Bisiklet yaka sweatshirt", "kelimeler": ["sweat"], "fiyat": 799, "gelismis": false },
+    { "ad": "Mıknatıslı oversize tişört", "kelimeler": ["mıknatıslı", "tişört"], "fiyat": 749, "gelismis": false },
+    { "ad": "Mıknatıslı atlet", "kelimeler": ["mıknatıslı", "atlet"], "fiyat": 529, "gelismis": true },
+    { "ad": "Fularlı polo yaka", "kelimeler": ["fularlı", "polo"], "fiyat": 699, "gelismis": false },
+    { "ad": "Polo yaka", "kelimeler": ["polo yaka"], "fiyat": 549, "gelismis": false },
+    { "ad": "Dantelli elbise", "kelimeler": ["dantel", "elbise"], "fiyat": 849, "gelismis": false },
+    { "ad": "Çocuk tişört", "kelimeler": ["çocuk"], "fiyat": 429, "gelismis": false },
+    { "ad": "Keten pantolon", "kelimeler": ["keten"], "fiyat": 1200, "gelismis": false },
+    { "ad": "Ekose şort", "kelimeler": ["ekose", "şort"], "fiyat": 549, "gelismis": false },
+    { "ad": "Balon etek", "kelimeler": ["balon", "etek"], "fiyat": 549, "gelismis": true },
+    { "ad": "Maxi etek", "kelimeler": ["maxi", "etek"], "fiyat": 849, "gelismis": false },
+    { "ad": "Şal yaka uzun kollu (yedek)", "kelimeler": ["şal yaka", "uzun kollu"], "fiyat": 899, "gelismis": false },
+    { "ad": "Uzun kollu", "kelimeler": ["uzun kollu"], "fiyat": 629, "gelismis": false },
+    { "ad": "Fitilli tişört (modelli)", "kelimeler": ["fitilli", "tişört"], "fiyat": 549, "gelismis": false },
+    { "ad": "Modelli atlet", "kelimeler": ["atlet"], "fiyat": 549, "gelismis": false },
+    { "ad": "Elbise (genel)", "kelimeler": ["elbise"], "fiyat": 1499, "gelismis": false },
+    { "ad": "Oversize tişört (genel)", "kelimeler": ["tişört"], "fiyat": 449, "gelismis": true }
+  ]
+}

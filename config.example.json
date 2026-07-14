@@ -1,0 +1,38 @@
+{
+  "mod": "hedefKampanya",
+  "kuruMod": true,
+  "maksimumSecim": 350,
+  "beklemeSayfaMs": 800,
+  "beklemeUrunMs": 50,
+  "gonderimBeklemeMs": 90000,
+  "raporYaz": true,
+  "sayfaBoyutu50": true,
+  "hedefKampanyaFiyat": 449,
+  "hedefKampanyaTolerans": 3,
+  "hedefUrunAdi": "t-shirt",
+  "hedefKategoriYolu": "Clothing > Tops > T-Shirts",
+  "komKelimeVar": [
+    "t-shirt"
+  ],
+  "komKelimeYok": [
+    "set",
+    "polo",
+    "scarf",
+    "bag"
+  ],
+  "hedefKampanyalar": [
+    {
+      "tur": "normal",
+      "url": "https://partner.trendyol.com/promotions/campaigns/details/CAMPAIGN_ID/add-new-products"
+    },
+    {
+      "tur": "plus",
+      "url": "https://partner.trendyol.com/promotions/campaigns/details/CAMPAIGN_ID/add-new-products"
+    },
+    {
+      "tur": "mikro",
+      "url": "https://partner.trendyol.com/promotions/campaigns/details/CAMPAIGN_ID/add-new-products"
+    }
+  ]
+}
+

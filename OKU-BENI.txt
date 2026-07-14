@@ -1,0 +1,90 @@
+TRENDYOL KAMPANYA OTOMATİK SEÇİCİ  (Panel sürümü)
+=================================================
+
+NE YAPAR
+--------
+Kampanya sayfasındaki tüm ürünleri tek tek açar, "Trendyol Satış Fiyatı" ile
+"Müşterinin Gördüğü Fiyat" arasındaki indirim oranını hesaplar ve senin
+belirlediğin orana kadar olan ürünleri otomatik SEÇER. Bütün sayfaları gezer.
+
+ÖNEMLİ: ONAYA GÖNDERMEZ. Sadece seçer ve durur. Son kontrolü yapıp üstten
+"Seçilenleri Onaya Gönder"e SEN basarsın.
+
+
+NASIL ÇALIŞTIRILIR
+------------------
+1) Bu klasördeki  BASLAT.bat  dosyasına çift tıkla.
+   - İlk açılışta paketleri + tarayıcı motorunu indirir (birkaç dakika, tek sefer).
+   - Tarayıcıda PANEL açılır: http://localhost:5173
+   - Ayrıca otomasyonun süreceği bir Chrome penceresi açılır.
+
+2) Açılan otomasyon penceresinde Trendyol'a GİRİŞ YAP (bir kere; hatırlanır).
+
+3) PANELDE:
+   - Kampanya linkini yapıştır
+   - İndirim limitini yaz (örn. 15)
+   - "Kuru mod" işaretliyken ÖNCE bir dene (hiçbir şey seçmez, sadece sayar)
+   - "Başlat"a bas. Canlı log akar:
+       Sayfa 5/38 | taranan=50 uygun=12 seçilecek=12 ... | panelde=0/350
+
+4) Sayılar doğruysa "Kuru mod" işaretini KALDIR ve tekrar Başlat — bu sefer seçer.
+
+5) Bitince otomasyon penceresinde seçilenleri gözden geçir,
+   üstten "Seçilenleri Onaya Gönder"e bas.
+
+
+PANELDEKİ AYARLAR
+-----------------
+İndirim limiti  : Örn. 15 → indirimi %15 ve altında olanlar seçilir.
+Seçim limiti    : 350 (Trendyol'un sınırı; değiştirme).
+Kuru mod        : Açık = sadece sayar. Kapalı = gerçekten seçer.
+Komisyonu kat   : Açık = eşik "limit + komisyon" olur. Kapalı = sadece indirim ≤ limit.
+Gelişmiş        : Trendyol takılırsa "Sayfa arası / Ürün arası" beklemeleri artır.
+
+
+NOTLAR
+------
+- Program seçili ürünlere DOKUNMAZ; sadece yeni uygun olanları işaretler.
+- "Durdur" ile istediğin an durdurabilirsin.
+- Trendyol çok hızlı gidince hata verebilir; bu sürüm yavaş + retry'lı çalışır.
+  Yine takılırsa Gelişmiş'ten beklemeleri büyüt.
+- İPUCU: Trendyol'da "Her Sayfada 50 Ürün" seçersen sayfa sayısı çok azalır.
+- Panelsiz çalıştırmak istersen: config.json'u düzenle, sonra  node sec.js
+
+Sorun olursa paneldeki log yazısını bana gönder.
+
+
+GELİŞMİŞ MOD (yeni)
+-------------------
+Panelde "Gelişmiş filtreler"i açarsan bir ürün şu kuralların HEPSİNİ geçerse seçilir:
+  - indirim <= limit
+  - komisyon > eşik (örn. 19 -> 19 ve altı elenir)
+  - Avantajlı Ürün rozeti YOK
+  - Trendyol Plus indirimi <= %5
+Avantajlı + Plus için her ürünün herkese açık sayfası açılır; bu yüzden YAVAŞTIR.
+Komisyon ve indirim önce kontrol edilir; sadece onları geçenlerin sayfası açılır.
+
+"⚠ Otomatik onayla ve devam et" (deneysel): 350'ye ulaşınca kendisi
+"Seçilenleri Onaya Gönder"e basar ve kalan ürünlerle devam eder, bitene kadar.
+ÖNCE bu kapalıyken ve kuru modda doğru seçtiğini gör; sonra aç.
+
+
+YENİ ÖZELLİKLER (bu sürüm)
+--------------------------
+- CSV RAPOR: Her çalışmada klasöre rapor-*.csv çıkar. Her ürün için satış, müşteri,
+  indirim%, komisyon, Avantajlı, Plus%, KARAR ve SEBEP yazar. Excel ile açılır.
+  Onaya göndermeden önce burada süzüp kontrol et.
+- HAFIZA (cache): Bakılan ürünün bilgisi cache.json'a kaydedilir; tekrar açılmaz.
+  Aynı kampanyayı/ürünü yeniden çalıştırınca çok daha hızlı.
+- ÇOKLU KAMPANYA: Panelde linkleri alt alta yapıştır; sırayla hepsini işler.
+- FİYAT ARALIĞI: Min/Max fiyat (0 = kapalı). Satış fiyatı aralık dışındaysa seçmez.
+- KÂR KORUMASI: indirim% + komisyon% + kampanya indirimi% toplamı "toplam yük eşiği"ni
+  aşarsa ürünü seçmez (düşük kârlı ürünleri korur). Kampanya indirimini sayfadan okur.
+- "Her Sayfada 50" otomatik seçilir (sayfa sayısı azalır, hızlanır).
+
+ÖNERİLEN AKIŞ
+- Önce KURU MOD + Gelişmiş ile çalıştır -> rapor-*.csv'yi Excel'de aç -> kararları gör.
+- Doğruysa Kuru modu kapat, tekrar çalıştır (cache sayesinde hızlı).
+
+NOT: Trendyol public ürün sayfası çok hızlı erişimde botu engelleyebilir; cache bunu
+büyük ölçüde azaltır. Yine takılırsa bekleme sürelerini artır.

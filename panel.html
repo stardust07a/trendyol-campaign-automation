@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trendyol Otomasyon</title>
+<style>
+  :root{ --bg:#0f172a; --card:#1e293b; --line:#334155; --txt:#e2e8f0; --mut:#94a3b8;
+         --org:#f97316; --grn:#16a34a; --red:#dc2626; --blu:#0ea5e9; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;}
+  .wrap{max-width:1040px;margin:0 auto;padding:22px;}
+  h1{font-size:21px;margin:0 0 2px;display:flex;align-items:center;gap:10px}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--org)}
+  .sub{color:var(--mut);margin:0 0 18px;font-size:13px}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;}
+  label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+  input[type=text],input[type=number],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#0b1220;color:var(--txt);font-size:14px;font-family:inherit}
+  .row{margin-bottom:14px}
+  .chk{display:flex;gap:10px;align-items:flex-start;background:#0b1220;border:1px solid var(--line);border-radius:9px;padding:10px;margin-bottom:10px;cursor:pointer}
+  .chk input{margin-top:3px}
+  .chk .t{font-size:13px}
+  .chk .t b{color:var(--txt)} .chk .t span{color:var(--mut)}
+  .btns{display:flex;gap:10px;margin-top:12px}
+  button{flex:1;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;color:#fff}
+  #baslat{background:var(--grn)} #durdur{background:var(--red)} button:disabled{opacity:.45;cursor:not-allowed}
+  .aux{background:#334155;font-size:13px;font-weight:600;padding:9px}
+  .status{margin:0 0 8px;font-size:14px;color:var(--mut)}
+  .bar{height:8px;background:#0b1220;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;width:0;background:var(--blu);transition:width .3s}
+  #log{margin-top:12px;background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px;height:420px;overflow:auto;font:12.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+  #log .ok{color:#86efac} #log .warn{color:#fbbf24} #log .err{color:#fca5a5} #log .hl{color:#7dd3fc}
+  .adv summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:6px}
+  .mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .tag{display:inline-block;background:#0b1220;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px;color:var(--mut)}
+  .linkRow{display:flex;gap:6px;margin-bottom:6px}
+  .linkRow .linkSil{flex:none;width:auto;background:#7f1d1d;padding:0 12px;font-size:16px;border-radius:8px}
+  .modlar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .mod{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;text-align:center;transition:.15s}
+  .mod:hover{border-color:#475569}
+  .mod.sec{border-color:var(--org);background:#20160c}
+  .mod .ic{font-size:24px} .mod .ad{font-weight:800;margin-top:4px;font-size:14px} .mod .ac{color:var(--mut);font-size:11.5px;margin-top:3px}
+  .sec-baslik{font-weight:800;font-size:15px;margin:2px 0 12px;color:#fff;display:flex;align-items:center;gap:8px}
+  .uyari{background:#20160c;border:1px solid #7c2d12;border-radius:9px;padding:9px 11px;font-size:12.5px;color:#fdba74;margin-bottom:12px}
+  /* 2026 uygulama kabuğu */
+  :root{--bg:#070b14;--card:#111827;--card2:#0c1322;--line:#243047;--txt:#f8fafc;--mut:#93a4bd;--org:#ff6b16;--org2:#ff9a3d;--grn:#22c55e;--red:#ef4444;--blu:#38bdf8}
+  body{min-height:100vh;background:radial-gradient(circle at 12% -10%,rgba(249,115,22,.15),transparent 30%),radial-gradient(circle at 88% 0,rgba(14,165,233,.09),transparent 28%),var(--bg)}
+  body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);background-size:32px 32px}
+  .wrap{max-width:1480px;padding:24px 28px 40px;position:relative}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;padding:14px 16px;border:1px solid rgba(255,255,255,.08);border-radius:18px;background:rgba(12,19,34,.82);backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+  .brand{display:flex;align-items:center;gap:13px}.brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--org),var(--org2));box-shadow:0 8px 24px rgba(249,115,22,.3);font-size:21px}.brand-copy h1{font-size:19px;margin:0}.brand-copy p{margin:1px 0 0;color:var(--mut);font-size:12px}
+  .top-actions{display:flex;align-items:center;gap:9px}.profile-pill{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:#0a1120;color:#cbd5e1;font-size:12px}.settings-btn{flex:none;width:auto;padding:10px 14px;background:linear-gradient(135deg,#26354e,#172338);border:1px solid #34445e;box-shadow:inset 0 1px rgba(255,255,255,.06)}
+  .modlar{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.mod{min-height:116px;text-align:left;padding:16px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(160deg,rgba(23,34,54,.96),rgba(12,19,34,.96));box-shadow:0 14px 35px rgba(0,0,0,.18);position:relative;overflow:hidden}.mod:after{content:"";position:absolute;inset:auto -25px -38px auto;width:95px;height:95px;border-radius:50%;background:var(--org);opacity:.045}.mod:hover{transform:translateY(-2px);border-color:#44546c}.mod.sec{border-color:rgba(249,115,22,.8);background:linear-gradient(155deg,rgba(83,39,14,.62),rgba(20,23,34,.98));box-shadow:0 18px 42px rgba(249,115,22,.12)}.mod .ic{font-size:25px}.mod .ad{font-size:14px;margin-top:9px}.mod .ac{font-size:11.5px;line-height:1.4}
+  .grid{grid-template-columns:minmax(0,1fr) 430px;gap:18px;align-items:start}.card{border-radius:19px;padding:22px;background:linear-gradient(165deg,rgba(17,24,39,.98),rgba(10,16,29,.98));box-shadow:0 22px 55px rgba(0,0,0,.22)}.grid>.card:last-child{position:sticky;top:18px}
+  .sec-baslik{font-size:17px;margin-bottom:15px}.row{margin-bottom:17px}.mini{gap:12px;margin-top:12px}label{font-size:12px;font-weight:600;letter-spacing:.01em}input[type=text],input[type=number],select{min-height:44px;padding:11px 13px;border-radius:11px;background:#080f1d;border-color:#283750;outline:none;transition:.15s}input:focus,select:focus{border-color:var(--org);box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+  .linkRow{gap:8px;margin-bottom:8px}.linkRow .linkSil{width:42px;border-radius:10px;background:#401821;color:#fecaca}.aux{background:#26354b;border:1px solid #34445e}.chk{border-radius:12px;padding:12px;background:#090f1c}.uyari{border-radius:12px;padding:11px 13px}button{transition:transform .15s,filter .15s,opacity .15s}button:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}#baslat{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 10px 24px rgba(34,197,94,.18)}#durdur{background:linear-gradient(135deg,#b91c1c,#ef4444)}
+  #log{height:610px;border-radius:14px;background:#050a13;border-color:#1d2a3d;box-shadow:inset 0 1px rgba(255,255,255,.025)}.bar{height:7px;background:#070c16}.bar>i{background:linear-gradient(90deg,var(--org),var(--blu))}
+  .modal-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(2,6,14,.78);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px}.modal-backdrop.open{display:flex}.settings-modal{width:min(1100px,96vw);max-height:92vh;overflow:hidden;border:1px solid #30415c;border-radius:22px;background:#0c1322;box-shadow:0 35px 100px rgba(0,0,0,.55)}.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line)}.modal-head h2{font-size:18px;margin:0}.icon-btn{flex:none;width:38px;height:38px;padding:0;background:#1d293c}.modal-body{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:600px}.profile-side{padding:16px;border-right:1px solid var(--line);background:#09101d}.profile-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}.profile-item{width:100%;text-align:left;background:#111b2d;border:1px solid #26354c;padding:11px 12px;border-radius:12px;color:#dbeafe}.profile-item.active{border-color:var(--org);background:#2a180e}.profile-edit{padding:20px;overflow:auto;max-height:calc(92vh - 75px)}.form-section{border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:13px;background:#0a1120}.form-section h3{font-size:13px;margin:0 0 12px;color:#f8fafc}.profile-actions{display:flex;gap:9px;position:sticky;bottom:-20px;background:linear-gradient(transparent,#0c1322 25%);padding:24px 0 4px}.profile-actions button{flex:1}.danger{background:#7f1d1d}.primary{background:linear-gradient(135deg,var(--org),#fb923c)}textarea{width:100%;min-height:92px;resize:vertical;padding:11px 13px;border:1px solid #283750;border-radius:11px;background:#080f1d;color:var(--txt);font:13px/1.45 inherit;outline:none}textarea:focus{border-color:var(--org);box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+  @media(max-width:1050px){.grid{grid-template-columns:1fr}.grid>.card:last-child{position:static}.modlar{grid-template-columns:repeat(2,1fr)}#log{height:390px}.modal-body{grid-template-columns:220px 1fr}}
+  @media(max-width:700px){.wrap{padding:14px}.topbar{align-items:flex-start}.profile-pill{display:none}.modlar{grid-template-columns:1fr 1fr}.mod{min-height:105px}.grid{gap:12px}.card{padding:15px}.mini{grid-template-columns:1fr}.modal-backdrop{padding:8px}.modal-body{display:block}.profile-side{border-right:0;border-bottom:1px solid var(--line)}.profile-list{display:grid;grid-template-columns:1fr 1fr}.settings-modal{max-height:97vh}.profile-edit{max-height:65vh}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">T</div><div class="brand-copy"><h1>Trendyol Operasyon Merkezi</h1><p>Kampanya, komisyon, badge ve promosyon otomasyonu</p></div></div>
+    <div class="top-actions"><span class="profile-pill">Aktif kalıp: <b id="aktifKalipAdi">Seçilmedi</b></span><button type="button" id="ayarlarAc" class="settings-btn">⚙ Ayarlar & Kalıplar</button></div>
+  </header>
+
+  <div class="modlar">
+    <div class="mod" data-mod="kampanya"><div class="ic">🎯</div><div class="ad">Kampanya Seçimi</div><div class="ac">İndirim limitine göre ürün seç / onaya gönder</div></div>
+    <div class="mod" data-mod="kategori"><div class="ic">🏷️</div><div class="ad">Hedef Kampanya</div><div class="ac">Kategori, ürün ve hedef fiyata göre güvenli seçim</div></div>
+    <div class="mod" data-mod="komisyon"><div class="ic">💰</div><div class="ad">Komisyon (rate-card)</div><div class="ac">Hedef fiyata göre en uygun komisyon — KURU okuma</div></div>
+    <div class="mod" data-mod="kupon"><div class="ic">🎟️</div><div class="ad">Kupon / İndirim</div><div class="ac">449'a inemeyenlere önerilen % — analiz + gerçek kupon</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+
+      <!-- === KAMPANYA MODU === -->
+      <div class="sec" id="sec-kampanya" style="display:none">
+        <div class="sec-baslik">🎯 Kampanya Seçimi</div>
+        <div class="row">
+          <label>Kampanya linkleri (her kampanya için ayrı kutu)</label>
+          <div id="linkler"></div>
+          <button type="button" id="linkEkle" class="aux" style="width:auto;flex:none;margin-top:2px">+ Kampanya ekle</button>
+        </div>
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label>İndirim limiti (%)</label><input id="limit" type="number" value="15" min="0" max="100" step="0.5"></div>
+          <div><label>Seçim limiti</label><input id="cap" type="number" value="350" min="1"></div>
+        </div>
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div><label>Min fiyat (₺, 0=kapalı)</label><input id="minFiyat" type="number" value="0" min="0"></div>
+          <div><label>Max fiyat (₺, 0=kapalı)</label><input id="maxFiyat" type="number" value="0" min="0"></div>
+        </div>
+        <label class="chk">
+          <input id="gelismis" type="checkbox">
+          <span class="t"><b>Gelişmiş filtreler</b><br><span>Komisyon + Avantajlı Ürün + Plus + kâr koruması.</span></span>
+        </label>
+        <div id="gelismisKutu" style="display:none">
+          <div class="mini">
+            <div><label>Komisyon eşiği</label><input id="komEsik" type="number" value="19" step="0.5"></div>
+            <div><label>Plus üst sınırı (%)</label><input id="plusEsik" type="number" value="5" step="0.5"></div>
+          </div>
+          <p class="sub" style="margin:6px 0 8px">Komisyonu <b>eşik ve altı</b> olan seçilmez · Plus indirimi <b>üst sınırı aşan</b> seçilmez.</p>
+          <label class="chk"><input id="avantajli" type="checkbox" checked><span class="t"><b>Avantajlı Ürün olanları eleme</b></span></label>
+          <label class="chk"><input id="karKorumasi" type="checkbox"><span class="t"><b>Kâr koruması</b><br><span>indirim + komisyon + kampanya indirimi eşiği aşarsa seçme.</span></span></label>
+          <div class="mini">
+            <div><label>Kampanya indirimi (%)</label><input id="kampInd" type="number" value="10" step="1"></div>
+            <div><label>Toplam yük eşiği (%)</label><input id="toplamYuk" type="number" value="60" step="1"></div>
+          </div>
+        </div>
+        <label class="chk" style="border-color:#7c2d12;background:#1f1410;margin-top:4px">
+          <input id="otoOnay" type="checkbox">
+          <span class="t"><b>⚠ Otomatik onayla ve devam et</b><br><span>Seçim bitince/350'ye ulaşınca "Onaya Gönder"e basar, kalan ürünlerle devam eder. Önce KAPALIyken doğrula.</span></span>
+        </label>
+      </div>
+
+      <!-- === KATEGORİ/KELİME MODU === -->
+      <div class="sec" id="sec-kategori" style="display:none">
+        <div class="sec-baslik">🎯 Hedef Fiyat Kampanyaları</div>
+        <div class="uyari"><b>Tam otomatik:</b> kategori yolu + Filtrele otomatik uygulanır, kullanıcıdan Devam beklenmez. En fazla <b>350 ürün</b> seçilir; kampanya tipine uygun onay butonu kullanılır. Onaydan sonra <b>1 dakika 30 saniye</b> beklenip aynı linkte kalanlardan devam edilir. Kampanya içi hafıza aynı varyantı tekrar incelemez; yeni kampanyada sıfırlanır.</div>
+        <div class="mini">
+          <div><label>Hedef müşteri fiyatı (₺)</label><input id="hedefKampanyaFiyat" type="number" value="449" min="1" step="0.01"></div>
+          <div><label>Tolerans (%)</label><input id="hedefKampanyaTolerans" type="number" value="3" min="0" step="0.5"></div>
+        </div>
+        <div class="mini">
+          <div><label>Ürün adı filtresi</label><input id="hedefUrunAdi" type="text" value="tişört" placeholder="örn. tişört"></div>
+          <div><label>Kategori tam yolu</label><input id="hedefKategoriYolu" type="text" value="Giyim > Üst Giyim > T-Shirt" placeholder="Giyim > Üst Giyim > T-Shirt"></div>
+        </div>
+        <p class="sub">Kategori adlarını Trendyol'daki sütunlarda göründüğü biçimde ve <b>&gt;</b> ile ayır. Program her kampanyada yolu seçip Filtrele'ye kendisi basar; bulamazsa elle seçmen için durur.</p>
+        <div class="row"><label>Yeni kampanya ID/linkleri — türü otomatik algılanır ve doğru sıraya konur</label><div id="hedefOtomatik"></div><button type="button" id="hedefOtomatikEkle" class="aux" style="width:auto;flex:none">+ Otomatik kampanya ID/linki</button></div>
+        <div class="row"><label>1 — Normal / Tüm Ülkeler</label><div id="hedefNormal"></div><button type="button" id="hedefNormalEkle" class="aux" style="width:auto;flex:none">+ Normal kampanya</button></div>
+        <div class="row"><label>2 — Avantajlı / Süper Avantajlı</label><div id="hedefAvantaj"></div><button type="button" id="hedefAvantajEkle" class="aux" style="width:auto;flex:none">+ Avantajlı kampanya</button></div>
+        <div class="row"><label>3 — Türkiye Trendyol Plus</label><div id="hedefPlus"></div><button type="button" id="hedefPlusEkle" class="aux" style="width:auto;flex:none">+ Plus kampanyası</button></div>
+        <div class="row"><label>4 — Mikro İhracat (daima en son)</label><div id="hedefMikro"></div><button type="button" id="hedefMikroEkle" class="aux" style="width:auto;flex:none">+ Mikro ihracat</button></div>
+        <label style="margin-top:12px">Hariç kelimeler (BÜYÜK/küçük fark etmez)</label>
+        <div id="kelimeler"></div>
+        <button type="button" id="kelimeEkle" class="aux" style="width:auto;flex:none;margin-top:2px">+ Kelime ekle</button>
+        <div class="uyari" style="margin-top:12px;border-color:#166534"><b>İki ekran desteklenir:</b> Siyah maksimum fiyat ve turuncu doğrudan onay ekranları otomatik ayırt edilir. Filtre üç denemede uygulanamazsa yanlış seçim yapılmadan ilgili kampanya atlanır.</div>
+      </div>
+
+      <!-- === KOMİSYON MODU === -->
+      <div class="sec" id="sec-komisyon" style="display:none">
+        <div class="sec-baslik">💰 Komisyon (rate-card)</div>
+        <div class="uyari">Bu mod <b>gerçek satış fiyatını</b> değiştirebilecek yerdir — o yüzden şimdilik <b>SADECE KURU OKUMA</b>: hiçbir şey güncellemez, sadece "her ürün → yazılacak fiyat" raporu çıkarır. Rate-card açılır, kategoriyi/markayı <b>ELLE filtrele</b>, yeşil butona bas.</div>
+        <div class="mini">
+          <div><label>Hedef fiyat (₺)</label><input id="komHedef" type="number" value="449" step="1"></div>
+          <div><label>Aktif kalıp komisyon tabanları</label><input id="komBantOzet" type="text" value="≤3→370 ≤7→380 ≤12→420 ≤18→440 ≥18→459" readonly></div>
+        </div>
+        <label style="margin-top:12px">İÇEREN kelimeler (kategoriyi elle filtrelediysen boş bırak)</label>
+        <div id="komVarlar"></div>
+        <button type="button" id="komVarEkle" class="aux" style="width:auto;flex:none;margin-top:2px">+ Kelime ekle</button>
+        <label style="margin-top:12px">HARİÇ kelimeler — biri geçerse atlar (set, polo, fularlı, şal...)</label>
+        <div id="komYoklar"></div>
+        <button type="button" id="komYokEkle" class="aux" style="width:auto;flex:none;margin-top:2px">+ Kelime ekle</button>
+        <label class="chk" style="margin-top:12px;border-color:#3f6212;background:#0f1a0a"><input id="komGercek" type="checkbox"><span class="t"><b>🟢 GERÇEK seç (fiyat aralıklarını işaretle)</b><br><span>Her tişörtün uygun aralığındaki "Seç"e basar. "Seçilenleri Güncelle"ye BASMAZ — sen onaylarsın. Hafta+kategoriyi tarayıcıda ELLE seç (yeşil buton). Kapalı = sadece rapor.</span></span></label>
+        <div class="mini"><div><label>Sayfa</label><select id="komSayfa"><option value="ratecard">Komisyon (rate-card)</option><option value="badge">Avantaj Etiketi (badge)</option></select></div><div><label>100-cap (varyant)</label><input id="komCap" type="number" value="100"></div></div><div class="mini"><div><label>Badge: fiyat limiti (₺)</label><input id="badgeLimit" type="number" value="500"></div><div><label>Badge: tolerans (%)</label><input id="badgeTolerans" type="number" value="2" step="0.5"></div></div><p class="sub" style="margin-top:6px">Badge'de komisyon görünmeyen ürüne fiyat = limit×(1−tolerans) yazılır (500 & %2 → 490). Komisyon görünende taban kuralı. 100 varyant seçince durup ses çıkarır; sen "Seçilenleri Güncelle" yapıp mavi DEVAM'a basınca sürer.</p>
+        <label class="chk" style="margin-top:8px;border-color:#7c2d12;background:#1f1410"><input id="komOtoOnay" type="checkbox"><span class="t"><b>⚠ Otomatik onayla (Fiyatı Tarife Boyunca Güncelle)</b><br><span>100'e ulaşınca / sayfa bitince program KENDİSİ "Seçilenleri Güncelle → Fiyatı Tarife Boyunca Güncelle" basar ve devam eder (fiyatları GERÇEKTEN günceller). Kapalı = sen onaylarsın.</span></span></label>
+      </div>
+
+      <!-- === KUPON / İNDİRİM MODU === -->
+      <div class="sec" id="sec-kupon" style="display:none">
+        <div class="sec-baslik">🎟️ Kupon / İndirim</div>
+        <div class="uyari">Varsayılan: <b>KURU analiz</b> (indirim OLUŞTURMAZ). Rate-card müşteri fiyatlarından ortalama + önerilen % raporlar. Altta "GERÇEK kupon oluştur"u açarsan sihirbazı doldurur ama <b>ONAY ekranında DURUR</b>.</div>
+        <div class="mini">
+          <div><label>Hedef fiyat (₺) — analiz</label><input id="kupHedef" type="number" value="449" step="1"></div>
+          <div><label>% yuvarlama (en yakın) — analiz</label><input id="kupYuvarla" type="number" value="5" step="1"></div>
+        </div>
+        <label style="margin-top:12px">İÇEREN kelimeler (kategoriyi elle filtrelediysen boş bırak)</label>
+        <div id="kupVarlar"></div>
+        <button type="button" id="kupVarEkle" class="aux" style="width:auto;flex:none;margin-top:2px">+ Kelime ekle</button>
+        <label style="margin-top:12px">HARİÇ kelimeler (set, polo, fular, şal...)</label>
+        <div id="kupYoklar"></div>
+        <button type="button" id="kupYokEkle" class="aux" style="width:auto;flex:none;margin-top:2px">+ Kelime ekle</button>
+
+        <label class="chk" style="margin-top:14px;border-color:#3f6212;background:#0f1a0a">
+          <input id="kuponOlustur" type="checkbox">
+          <span class="t"><b>🎟️ GERÇEK kupon oluştur (sabit eşik)</b><br><span>Analiz yerine kupon sihirbazını doldurur. <b>ONAY ekranında DURUR, basmaz</b> — son onay sende.</span></span>
+        </label>
+        <div id="kuponOlusturKutu" style="display:none">
+          <div class="mini"><div><label>Tür</label><select id="kuponTuru"><option value="kupon">Kupon (coupons sayfası)</option><option value="indirim">İndirim / Net İndirim (basket sayfası)</option></select></div><div></div></div>
+          <div class="mini"><div><label>Kategori adı (Trendyol'da yazıldığı gibi — program seçer)</label><input id="kategoriAdi" type="text" value="T-Shirt"></div><div></div></div>
+          <div class="mini">
+            <div><label>Eşik fiyat (₺) — bu ve üzeri satılan</label><input id="kuponEsik" type="number" value="650" step="1"></div>
+            <div><label>Tolerans (%) — eşiğin bu kadar altı da</label><input id="kuponTolerans" type="number" value="2" step="0.5"></div>
+          </div>
+          <div class="mini">
+            <div><label>İndirim tutarı (₺)</label><input id="kuponTutar" type="number" value="75" step="5"></div>
+            <div><label>Alışveriş alt limiti (₺)</label><input id="kuponAltLimit" type="number" value="0" step="5"></div>
+          </div>
+          <div class="mini">
+            <div><label>Kupon adedi</label><input id="kuponAdet" type="number" value="1000" step="100"></div>
+            <div></div>
+          </div>
+          <p class="sub" style="margin-top:6px">Alt sınır = eşik × (1 − tolerans/100). Örn. 650 & %2 → <b>637 ve üzeri</b> satılanlar. Fiyat = ürünün gerçek satış fiyatı (contentId'den çekilir).</p>
+          <label class="chk" style="margin-top:8px;border-color:#1e3a8a;background:#0b1530"><input id="kayitliListe" type="checkbox"><span class="t"><b>Kupon ve İndirimde AYNI ürünler</b><br><span>İlk çalıştırmada KAPALI tut (fiyata göre seçer + listeyi kaydeder). Sonra diğerini bu AÇIKken çalıştır (aynı listeyi kullanır → 650₺+ ürünlere hem 75₺ indirim hem 75₺ kupon).</span></span></label>
+        </div>
+      </div>
+
+      <!-- ortak -->
+      <label class="chk" id="kuruSatir" style="margin-top:6px">
+        <input id="kuru" type="checkbox" checked>
+        <span class="t"><b>Kuru mod (önce bunu dene)</b><br><span>Hiçbir şey seçmez/yazmaz; sadece sayar ve rapor çıkarır.</span></span>
+      </label>
+
+      <details class="adv">
+        <summary>Gelişmiş ayarlar (bekleme / cache / sayfa)</summary>
+        <div class="mini">
+          <div><label>Sayfa arası (ms)</label><input id="bSayfa" type="number" value="1500" step="100"></div>
+          <div><label>Ürün arası (ms)</label><input id="bUrun" type="number" value="150" step="50"></div>
+        </div>
+        <label class="chk" style="margin-top:10px"><input id="cacheKullan" type="checkbox" checked><span class="t"><b>Hafıza (cache) kullan</b></span></label>
+        <label class="chk"><input id="sayfa50" type="checkbox" checked><span class="t"><b>"Her Sayfada 50"yi otomatik seç</b></span></label>
+        <label class="chk"><input id="raporYaz" type="checkbox" checked><span class="t"><b>CSV rapor yaz</b></span></label>
+        <button type="button" id="cacheTemizle" class="aux" style="margin-top:8px">🗑 Hafızayı temizle</button>
+      </details>
+
+      <div class="btns">
+        <button id="baslat" disabled>▶ Başlat</button>
+        <button id="durdur" disabled>■ Durdur</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="status"><span id="durum">Bir mod seç.</span> <span id="sayfaTag" class="tag" style="display:none"></span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ayarlarModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ayarlarBaslik">
+  <div class="settings-modal">
+    <div class="modal-head"><div><h2 id="ayarlarBaslik">Ayarlar & Ürün Kalıpları</h2><p class="sub" style="margin:2px 0 0">Bir kez tanımla, bütün modlarda kullan.</p></div><button type="button" id="ayarlarKapat" class="icon-btn">×</button></div>
+    <div class="modal-body">
+      <aside class="profile-side"><button type="button" id="yeniKalip" class="primary">+ Yeni kalıp</button><div id="kalipListesi" class="profile-list"></div></aside>
+      <main class="profile-edit">
+        <input id="kalipId" type="hidden">
+        <div class="form-section"><h3>Genel</h3><div class="mini"><div><label>Kalıp adı</label><input id="kalipAd" type="text" placeholder="Örn. Sweatshirt · 699 TL"></div><div><label>Hedef fiyat (₺)</label><input id="kalipHedef" type="number" value="449"></div></div><div class="mini"><div><label>Tolerans (%)</label><input id="kalipTolerans" type="number" value="3" step=".5"></div><div><label>Ürün adı filtresi</label><input id="kalipUrun" type="text" placeholder="tişört"></div></div><label style="margin-top:12px">Kategori tam yolu</label><input id="kalipKategori" type="text" placeholder="Giyim > Üst Giyim > T-Shirt"></div>
+        <div class="form-section"><h3>Kampanya ID’leri</h3><label>Yeni dönem kampanya ID veya linkleri — her satıra bir tane</label><textarea id="kalipKampanyaIds" placeholder="371205&#10;https://partner.trendyol.com/promotions/campaigns/details/371206/add-new-products"></textarea><p class="sub" style="margin:7px 0 0">Kaydedip uyguladığında sistem kampanya sayfasını okuyarak Normal, Avantajlı, Plus veya Mikro türünü algılar; Mikro daima en sona alınır.</p></div>
+        <div class="form-section"><h3>Kampanya filtreleri</h3><label>Hariç kelimeler — virgül veya yeni satır</label><textarea id="kalipHaric"></textarea></div>
+        <div class="form-section"><h3>Komisyon / Rate-card</h3><div class="mini"><div><label>İçeren kelimeler</label><textarea id="kalipKomVar"></textarea></div><div><label>Hariç kelimeler</label><textarea id="kalipKomYok"></textarea></div></div><label style="margin-top:12px">Komisyon tabanları — komisyon:fiyat</label><input id="kalipBantlar" type="text" placeholder="3:370, 7:380, 12:420, 18:440, 999:459"></div>
+        <div class="form-section"><h3>Badge ve Kupon/İndirim</h3><div class="mini"><div><label>Badge fiyat limiti</label><input id="kalipBadgeLimit" type="number" value="500"></div><div><label>Badge tolerans (%)</label><input id="kalipBadgeTol" type="number" value="2" step=".5"></div></div><div class="mini"><div><label>Kupon eşik fiyatı</label><input id="kalipKuponEsik" type="number" value="650"></div><div><label>Kupon tolerans (%)</label><input id="kalipKuponTol" type="number" value="2" step=".5"></div></div><div class="mini"><div><label>İndirim tutarı</label><input id="kalipKuponTutar" type="number" value="75"></div><div><label>Kupon adedi</label><input id="kalipKuponAdet" type="number" value="1000"></div></div></div>
+        <div class="profile-actions"><button type="button" id="kalipSil" class="danger">Kalıbı sil</button><button type="button" id="kalipUygulaBtn" class="aux">Forma uygula</button><button type="button" id="kalipKaydet" class="primary">Kaydet & uygula</button></div>
+      </main>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+let MOD = null;
+let audioCtx=null;
+function sesAc(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }catch(e){} }
+function bipCal(saniye){ try{ sesAc(); const ac=audioCtx; if(!ac) return; const now=ac.currentTime; const osc=ac.createOscillator(); const g=ac.createGain(); osc.type='square'; osc.frequency.value=880; osc.connect(g); g.connect(ac.destination); osc.start(now); osc.stop(now+saniye); for(let t=0;t<saniye;t+=0.4){ g.gain.setValueAtTime(0.35, now+t); g.gain.setValueAtTime(0.0001, now+t+0.22); } }catch(e){} }
+
+function satirEkle(kap, cls, ph, val){
+  const div=document.createElement('div'); div.className='linkRow';
+  const inp=document.createElement('input'); inp.type='text'; inp.className=cls; inp.placeholder=ph; inp.value=val||''; inp.style.flex='1';
+  const sil=document.createElement('button'); sil.type='button'; sil.className='linkSil'; sil.textContent='×';
+  sil.onclick=()=>{ div.remove(); };
+  div.appendChild(inp); div.appendChild(sil); $(kap).appendChild(div);
+}
+const topla = cls => [...document.querySelectorAll('.'+cls)].map(i=>i.value.trim()).filter(Boolean);
+const toplaLink = cls => [...document.querySelectorAll('.'+cls)].map(i=>i.value.trim()).filter(v=>/^https?:\/\//.test(v));
+const kampanyaUrlYap = v => { const s=String(v||'').trim(); if(/^\d+$/.test(s))return `https://partner.trendyol.com/promotions/campaigns/details/${s}/add-new-products`; if(/^https?:\/\//.test(s))return s; return ''; };
+const toplaKampanya = cls => [...document.querySelectorAll('.'+cls)].map(i=>kampanyaUrlYap(i.value)).filter(Boolean);
+
+let KALIPLAR=[];
+let AKTIF_KALIP=null;
+const listeCoz = v => String(v||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+const bantYazi = arr => (Array.isArray(arr)?arr:[]).map(b=>`${Number(b.komMax)}:${Number(b.taban)}`).join(', ');
+const bantCoz = v => String(v||'').split(/[\n,]+/).map(parca=>{
+  const m=parca.trim().match(/^(\d+(?:[.,]\d+)?)\s*[:=→-]\s*(\d+(?:[.,]\d+)?)$/);
+  return m?{komMax:Number(m[1].replace(',','.')),taban:Number(m[2].replace(',','.'))}:null;
+}).filter(Boolean).sort((a,b)=>a.komMax-b.komMax);
+
+function satirlariDegistir(kap,cls,degerler,ph){
+  $(kap).innerHTML='';
+  (Array.isArray(degerler)?degerler:[]).forEach(v=>satirEkle(kap,cls,ph,v));
+}
+function kalipFormDoldur(k={}){
+  $('kalipId').value=k.id||''; $('kalipAd').value=k.ad||'';
+  $('kalipHedef').value=k.hedefFiyat??449; $('kalipTolerans').value=k.tolerans??3;
+  $('kalipUrun').value=k.urunAdi||''; $('kalipKategori').value=k.kategoriYolu||'';
+  $('kalipHaric').value=(k.haricKelimeler||[]).join('\n');
+  $('kalipKampanyaIds').value=(k.kampanyaIdleri||[]).join('\n');
+  $('kalipKomVar').value=(k.komKelimeVar||[]).join('\n'); $('kalipKomYok').value=(k.komKelimeYok||[]).join('\n');
+  $('kalipBantlar').value=bantYazi(k.komisyonBantlari||[]);
+  $('kalipBadgeLimit').value=k.badgeLimit??500; $('kalipBadgeTol').value=k.badgeTolerans??2;
+  $('kalipKuponEsik').value=k.kuponEsik??650; $('kalipKuponTol').value=k.kuponTolerans??2;
+  $('kalipKuponTutar').value=k.kuponTutar??75; $('kalipKuponAdet').value=k.kuponAdet??1000;
+  $('kalipSil').disabled=!k.id;
+}
+function kalipFormTopla(){
+  return {id:$('kalipId').value.trim(),ad:$('kalipAd').value.trim(),urunAdi:$('kalipUrun').value.trim(),kategoriYolu:$('kalipKategori').value.trim(),
+    hedefFiyat:Number($('kalipHedef').value)||449,tolerans:Number($('kalipTolerans').value)||0,
+    kampanyaIdleri:listeCoz($('kalipKampanyaIds').value),haricKelimeler:listeCoz($('kalipHaric').value),komKelimeVar:listeCoz($('kalipKomVar').value),komKelimeYok:listeCoz($('kalipKomYok').value),
+    komisyonBantlari:bantCoz($('kalipBantlar').value),badgeLimit:Number($('kalipBadgeLimit').value)||500,badgeTolerans:Number($('kalipBadgeTol').value)||0,
+    kuponEsik:Number($('kalipKuponEsik').value)||650,kuponTolerans:Number($('kalipKuponTol').value)||0,kuponTutar:Number($('kalipKuponTutar').value)||75,
+    kuponAltLimit:Number($('kuponAltLimit').value)||0,kuponAdet:Number($('kalipKuponAdet').value)||1000};
+}
+function kalipUygula(k,bildir=true){
+  if(!k) return;
+  AKTIF_KALIP=k; localStorage.setItem('aktifKalipId',k.id||''); $('aktifKalipAdi').textContent=k.ad||'İsimsiz kalıp';
+  const set=(id,v)=>{if($(id)&&v!=null)$(id).value=v;};
+  set('hedefKampanyaFiyat',k.hedefFiyat); set('hedefKampanyaTolerans',k.tolerans); set('hedefUrunAdi',k.urunAdi); set('hedefKategoriYolu',k.kategoriYolu);
+  set('komHedef',k.hedefFiyat); set('kupHedef',k.hedefFiyat); set('badgeLimit',k.badgeLimit); set('badgeTolerans',k.badgeTolerans);
+  set('kuponEsik',k.kuponEsik); set('kuponTolerans',k.kuponTolerans); set('kuponTutar',k.kuponTutar); set('kuponAltLimit',k.kuponAltLimit); set('kuponAdet',k.kuponAdet);
+  const yaprak=String(k.kategoriYolu||'').split('>').map(x=>x.trim()).filter(Boolean).pop(); if(yaprak)set('kategoriAdi',yaprak);
+  satirlariDegistir('kelimeler','kelimeInput',k.haricKelimeler,'örn. polo yaka');
+  satirlariDegistir('hedefOtomatik','hedefOtomatikInput',k.kampanyaIdleri,'kampanya ID veya tam link');
+  satirlariDegistir('komVarlar','komVarInput',k.komKelimeVar,'örn. tişört'); satirlariDegistir('komYoklar','komYokInput',k.komKelimeYok,'örn. polo');
+  satirlariDegistir('kupVarlar','kupVarInput',k.komKelimeVar,'örn. tişört'); satirlariDegistir('kupYoklar','kupYokInput',k.komKelimeYok,'örn. polo');
+  $('komBantOzet').value=(k.komisyonBantlari||[]).map(b=>`≤${b.komMax} → ₺${b.taban}`).join(' · ');
+  kalipListele(); if(bildir){$('durum').textContent=`${k.ad} forma uygulandı.`;$('durum').style.color='#86efac';}
+}
+function kalipListele(){
+  $('kalipListesi').innerHTML='';
+  KALIPLAR.forEach(k=>{const b=document.createElement('button');b.type='button';b.className='profile-item'+(AKTIF_KALIP&&AKTIF_KALIP.id===k.id?' active':'');b.textContent=k.ad;b.onclick=()=>{AKTIF_KALIP=k;kalipFormDoldur(k);kalipListele();};$('kalipListesi').appendChild(b);});
+}
+async function kaliplariYukle(uygula=true){
+  try{KALIPLAR=await fetch('/kaliplar').then(r=>r.json());kalipListele();const id=localStorage.getItem('aktifKalipId');const k=KALIPLAR.find(x=>x.id===id)||KALIPLAR[0];if(k){kalipFormDoldur(k);if(uygula)kalipUygula(k,false);}}
+  catch(e){addLog('HATA: Kalıplar yüklenemedi: '+e.message);}
+}
+
+$('ayarlarAc').onclick=()=>{$('ayarlarModal').classList.add('open');if(AKTIF_KALIP)kalipFormDoldur(AKTIF_KALIP);};
+$('ayarlarKapat').onclick=()=>$('ayarlarModal').classList.remove('open');
+$('ayarlarModal').onclick=e=>{if(e.target===$('ayarlarModal'))$('ayarlarModal').classList.remove('open');};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ayarlarModal').classList.remove('open');});
+$('yeniKalip').onclick=()=>{AKTIF_KALIP=null;kalipFormDoldur({});kalipListele();};
+$('kalipUygulaBtn').onclick=()=>{const k=kalipFormTopla();if(!k.ad){alert('Önce kalıp adını yaz.');return;}kalipUygula(k);$('ayarlarModal').classList.remove('open');};
+$('kalipKaydet').onclick=async()=>{const k=kalipFormTopla();if(!k.ad){alert('Kalıp adı zorunlu.');return;}if(!k.komisyonBantlari.length){alert('En az bir geçerli komisyon tabanı yaz. Örnek: 3:370, 7:380');return;}try{const kayit=await fetch('/kaliplar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(k)}).then(async r=>{if(!r.ok)throw new Error(await r.text());return r.json();});await kaliplariYukle(false);const yeni=KALIPLAR.find(x=>x.id===kayit.id)||kayit;kalipFormDoldur(yeni);kalipUygula(yeni);$('ayarlarModal').classList.remove('open');}catch(e){alert('Kalıp kaydedilemedi: '+e.message);}};
+$('kalipSil').onclick=async()=>{const id=$('kalipId').value;if(!id||!confirm('Bu kalıp silinsin mi?'))return;try{const r=await fetch('/kaliplar?id='+encodeURIComponent(id),{method:'DELETE'});if(!r.ok)throw new Error(await r.text());if(AKTIF_KALIP&&AKTIF_KALIP.id===id){AKTIF_KALIP=null;localStorage.removeItem('aktifKalipId');$('aktifKalipAdi').textContent='Seçilmedi';}await kaliplariYukle(true);if(!KALIPLAR.length)kalipFormDoldur({});}catch(e){alert('Kalıp silinemedi: '+e.message);}};
+
+$('linkEkle').onclick=()=>satirEkle('linkler','linkInput','https://partner.trendyol.com/promotions/campaigns/details/...','');
+$('hedefOtomatikEkle').onclick=()=>satirEkle('hedefOtomatik','hedefOtomatikInput','371205 veya tam kampanya linki','');
+$('hedefNormalEkle').onclick=()=>satirEkle('hedefNormal','hedefNormalInput','https://partner.trendyol.com/promotions/campaigns/details/...','');
+$('hedefAvantajEkle').onclick=()=>satirEkle('hedefAvantaj','hedefAvantajInput','https://partner.trendyol.com/promotions/campaigns/details/...','');
+$('hedefPlusEkle').onclick=()=>satirEkle('hedefPlus','hedefPlusInput','https://partner.trendyol.com/promotions/campaigns/details/...','');
+$('hedefMikroEkle').onclick=()=>satirEkle('hedefMikro','hedefMikroInput','https://partner.trendyol.com/promotions/campaigns/details/...','');
+$('kelimeEkle').onclick=()=>satirEkle('kelimeler','kelimeInput','örn. polo yaka','');
+$('komVarEkle').onclick=()=>satirEkle('komVarlar','komVarInput','örn. tişört','');
+$('komYokEkle').onclick=()=>satirEkle('komYoklar','komYokInput','örn. polo','');
+$('kupVarEkle').onclick=()=>satirEkle('kupVarlar','kupVarInput','örn. tişört','');
+$('kupYokEkle').onclick=()=>satirEkle('kupYoklar','kupYokInput','örn. polo','');
+$('cacheTemizle').onclick=()=>{ if(confirm('Hafıza temizlensin mi?')) fetch('/cache-temizle',{method:'POST'}).catch(()=>{}); };
+$('gelismis').onchange=()=>{ $('gelismisKutu').style.display=$('gelismis').checked?'block':'none'; };
+$('kuponOlustur').onchange=()=>{ $('kuponOlusturKutu').style.display=$('kuponOlustur').checked?'block':'none'; $('kuru').disabled=$('kuponOlustur').checked; if($('kuponOlustur').checked)$('kuru').checked=false; };
+
+function modSec(m){
+  MOD=m;
+  document.querySelectorAll('.mod').forEach(el=>el.classList.toggle('sec', el.dataset.mod===m));
+  $('sec-kampanya').style.display = m==='kampanya'?'block':'none';
+  $('sec-kategori').style.display = m==='kategori'?'block':'none';
+  $('sec-komisyon').style.display = m==='komisyon'?'block':'none';
+  $('sec-kupon').style.display = m==='kupon'?'block':'none';
+  if(m==='kategori'){ $('kuru').checked=false; $('kuru').disabled=true; }
+  else if(m==='komisyon'){ $('kuru').checked=true; $('kuru').disabled=true; }
+  else if(m==='kupon'){ if($('kuponOlustur').checked){ $('kuru').checked=false; $('kuru').disabled=true; } else { $('kuru').checked=true; $('kuru').disabled=true; } }
+  else { $('kuru').disabled=false; }
+  $('baslat').disabled=false;
+  $('durum').textContent='Hazır: '+({kampanya:'Kampanya Seçimi',kategori:'Kategori/Kelime',komisyon:'Komisyon (kuru okuma)',kupon:'Kupon/İndirim'}[m]);
+}
+document.querySelectorAll('.mod').forEach(el=>el.onclick=()=>modSec(el.dataset.mod));
+
+function addLog(line){
+  const div=document.createElement('div'); let cls='';
+  if(/HATA|hata/.test(line)) cls='err';
+  else if(/sorun|Durdur|İPUCU|bekleniyor|SEC|filtrele|Filtrele|yeşil|DURDU|ONAY/.test(line)) cls='warn';
+  else if(/ÖZET|OZET|Bitti|BAS|seçili|RAPOR|KAMPANYA|Gönderildi|YAZILACAK|Uygun|ONERI|Onerilen|SECILEN|✔|HAZIR/.test(line)) cls='ok';
+  else if(/^(Tur .*Sayfa |Sayfa )/.test(line)) cls='hl';
+  if(cls) div.className=cls; div.textContent=line; logEl.appendChild(div); logEl.scrollTop=logEl.scrollHeight;
+  const mm=line.match(/Sayfa (\d+)\/(\d+)/);
+  if(mm){ const pct=Math.round(mm[1]/mm[2]*100); $('bar').style.width=pct+'%'; $('sayfaTag').style.display='inline-block'; $('sayfaTag').textContent='Sayfa '+mm[1]+'/'+mm[2]; }
+}
+function bitti(){ $('baslat').disabled=false; $('durdur').disabled=true; $('durum').textContent='✅ BİTTİ / durdu'; $('durum').style.color='#86efac'; }
+const es=new EventSource('/events');
+es.onmessage=e=>{ try{ const {line}=JSON.parse(e.data);
+  if(line==='@@SES_KATEGORI@@'){ bipCal(5); $('durum').textContent='⚠ KATEGORİ/FİLTRE SEÇ! (tarayıcıda seç, sonra yeşil buton)'; $('durum').style.color='#fbbf24'; return; }
+  if(line==='@@BITTI@@'){ bitti(); bipCal(4); return; }
+  addLog(line);
+}catch(_){} };
+
+fetch('/ayarlar').then(r=>r.json()).then(c=>{
+  const linkler=(c.kampanyaUrls&&c.kampanyaUrls.length)?c.kampanyaUrls:(c.kampanyaUrl?[c.kampanyaUrl]:['']);
+  linkler.forEach(u=>satirEkle('linkler','linkInput','',u));
+  if(!document.querySelectorAll('.linkInput').length) satirEkle('linkler','linkInput','','');
+  const set=(id,v)=>{ if(v!=null&&$(id)) $(id).value=v; };
+  set('limit',c.indirimLimiti); set('cap',c.maksimumSecim); set('minFiyat',c.minFiyat); set('maxFiyat',c.maxFiyat);
+  set('komEsik',c.komisyonEsigi); set('plusEsik',c.plusEsigi); set('kampInd',c.kampanyaIndirimi); set('toplamYuk',c.toplamYukEsigi);
+  set('bSayfa',c.beklemeSayfaMs); set('bUrun',c.beklemeUrunMs);
+  set('hedefKampanyaFiyat',c.hedefKampanyaFiyat!=null?c.hedefKampanyaFiyat:449); set('hedefKampanyaTolerans',c.hedefKampanyaTolerans!=null?c.hedefKampanyaTolerans:3);
+  set('hedefUrunAdi',c.hedefUrunAdi!=null?c.hedefUrunAdi:'tişört'); set('hedefKategoriYolu',c.hedefKategoriYolu!=null?c.hedefKategoriYolu:'Giyim > Üst Giyim > T-Shirt');
+  if(c.hedefFiyat!=null){ set('komHedef',c.hedefFiyat); set('kupHedef',c.hedefFiyat); }
+  if(c.kategoriAdi!=null) set('kategoriAdi',c.kategoriAdi);
+  if(c.kuponEsik!=null) set('kuponEsik',c.kuponEsik);
+  if(c.kuponTolerans!=null) set('kuponTolerans',c.kuponTolerans);
+  if(c.kuponTutar!=null) set('kuponTutar',c.kuponTutar);
+  if(c.kuponAltLimit!=null) set('kuponAltLimit',c.kuponAltLimit);
+  if(c.kuponAdet!=null) set('kuponAdet',c.kuponAdet);
+  if(c.gelismisMod!=null) $('gelismis').checked=!!c.gelismisMod;
+  if(c.avantajliEle!=null) $('avantajli').checked=c.avantajliEle!==false;
+  if(c.karKorumasi!=null) $('karKorumasi').checked=!!c.karKorumasi;
+  if(c.otoOnay!=null) $('otoOnay').checked=!!c.otoOnay;
+  if(c.cacheKullan!=null) $('cacheKullan').checked=c.cacheKullan!==false;
+  if(c.sayfaBoyutu50!=null) $('sayfa50').checked=c.sayfaBoyutu50!==false;
+  if(c.raporYaz!=null) $('raporYaz').checked=c.raporYaz!==false;
+  (c.haricKelimeler&&c.haricKelimeler.length?c.haricKelimeler:[]).forEach(k=>satirEkle('kelimeler','kelimeInput','',k));
+  (c.komKelimeVar&&c.komKelimeVar.length?c.komKelimeVar:['tişört']).forEach(k=>satirEkle('komVarlar','komVarInput','',k));
+  (c.komKelimeYok&&c.komKelimeYok.length?c.komKelimeYok:['set','polo','fular','şal','mıknatıslı']).forEach(k=>satirEkle('komYoklar','komYokInput','',k));
+  ['set','polo','fular','şal','mıknatıslı'].forEach(k=>satirEkle('kupYoklar','kupYokInput','',k));
+  (c.hedefKampanyalar||[]).forEach(k=>{ const map={otomatik:['hedefOtomatik','hedefOtomatikInput'],normal:['hedefNormal','hedefNormalInput'],avantaj:['hedefAvantaj','hedefAvantajInput'],plus:['hedefPlus','hedefPlusInput'],mikro:['hedefMikro','hedefMikroInput']}; const m=map[k.tur]; if(m&&k.url)satirEkle(m[0],m[1],'',k.url); });
+  (c.kampanyaIdleri||[]).forEach(x=>satirEkle('hedefOtomatik','hedefOtomatikInput','',x));
+  [['hedefOtomatik','hedefOtomatikInput'],['hedefNormal','hedefNormalInput'],['hedefAvantaj','hedefAvantajInput'],['hedefPlus','hedefPlusInput'],['hedefMikro','hedefMikroInput']].forEach(m=>{if(!document.querySelector('.'+m[1]))satirEkle(m[0],m[1],'','');});
+  $('gelismisKutu').style.display=$('gelismis').checked?'block':'none';
+  kaliplariYukle(true);
+}).catch(()=>{ satirEkle('linkler','linkInput','',''); [['hedefOtomatik','hedefOtomatikInput'],['hedefNormal','hedefNormalInput'],['hedefAvantaj','hedefAvantajInput'],['hedefPlus','hedefPlusInput'],['hedefMikro','hedefMikroInput']].forEach(m=>satirEkle(m[0],m[1],'','')); ['set','polo','fular','şal','mıknatıslı'].forEach(k=>satirEkle('kupYoklar','kupYokInput','',k)); kaliplariYukle(true); });
+
+$('baslat').onclick=()=>{
+  if(!MOD){ alert('Önce bir mod seç.'); return; }
+  let cfg={ mod:MOD, kuruMod:$('kuru').checked,
+    beklemeSayfaMs:parseInt($('bSayfa').value)||1500, beklemeUrunMs:parseInt($('bUrun').value)||150,
+    cacheKullan:$('cacheKullan').checked, sayfaBoyutu50:$('sayfa50').checked, raporYaz:$('raporYaz').checked };
+
+  if(MOD==='kampanya'){
+    const urls=toplaLink('linkInput'); if(!urls.length){ alert('En az bir kampanya linki gir.'); return; }
+    Object.assign(cfg,{ kampanyaUrls:urls, kategoriKelimeModu:false,
+      indirimLimiti:parseFloat($('limit').value)||15, maksimumSecim:parseInt($('cap').value)||350,
+      minFiyat:parseFloat($('minFiyat').value)||0, maxFiyat:parseFloat($('maxFiyat').value)||0,
+      gelismisMod:$('gelismis').checked, komisyonEsigi:parseFloat($('komEsik').value)||19, plusEsigi:parseFloat($('plusEsik').value)||5,
+      avantajliEle:$('avantajli').checked, karKorumasi:$('karKorumasi').checked,
+      kampanyaIndirimi:parseFloat($('kampInd').value)||10, toplamYukEsigi:parseFloat($('toplamYuk').value)||60,
+      otoOnay:$('otoOnay').checked, fiyatYaz:false, grupFiyatModu:false });
+  } else if(MOD==='kategori'){
+    const hedefKampanyalar=[];
+    toplaKampanya('hedefOtomatikInput').forEach(url=>hedefKampanyalar.push({tur:'otomatik',url}));
+    [['hedefNormalInput','normal'],['hedefAvantajInput','avantaj'],['hedefPlusInput','plus'],['hedefMikroInput','mikro']].forEach(([cls,tur])=>toplaLink(cls).forEach(url=>hedefKampanyalar.push({tur,url})));
+    if(!hedefKampanyalar.length){ alert('En az bir hedef kampanya linki gir.'); return; }
+    cfg.mod='hedefKampanya'; cfg.kuruMod=false;
+    Object.assign(cfg,{ hedefKampanyalar,
+      hedefKampanyaFiyat:parseFloat($('hedefKampanyaFiyat').value)||449,
+      hedefKampanyaTolerans:parseFloat($('hedefKampanyaTolerans').value)||0,
+      hedefUrunAdi:$('hedefUrunAdi').value||'', hedefKategoriYolu:$('hedefKategoriYolu').value||'',
+      haricKelimeler:topla('kelimeInput'), fiyatYaz:false, grupFiyatModu:false, otoOnay:false });
+    if(!confirm('Tam otomatik hedef kampanya başlayacak: 350 ürünlük partiler onaylanacak, her onaydan sonra 90 saniye beklenecek ve kampanya içi hafıza kullanılacak. Başlatılsın mı?')) return;
+  } else if(MOD==='komisyon'){
+    cfg.kuruMod=true;
+    Object.assign(cfg,{ hedefFiyat:parseFloat($('komHedef').value)||449, komGercek:$('komGercek').checked, komOtoOnay:$('komOtoOnay').checked,
+      badge:$('komSayfa').value==='badge', badgeLimit:parseFloat($('badgeLimit').value)||500, badgeTolerans:parseFloat($('badgeTolerans').value)||0, komCap:parseInt($('komCap').value)||100,
+      komKelimeVar:topla('komVarInput'), komKelimeYok:topla('komYokInput'),
+      komisyonBantlari:AKTIF_KALIP&&Array.isArray(AKTIF_KALIP.komisyonBantlari)?AKTIF_KALIP.komisyonBantlari:undefined });
+    if($('komOtoOnay').checked){ if(!confirm('OTO-ONAY AÇIK: program KENDİSİ Fiyatı Tarife Boyunca Güncelle basıp fiyatları GÜNCELLEYECEK. Emin misin?')) return; }
+    if($('komGercek').checked){ if(!confirm('GERÇEK komisyon seçimi: her tişörtün uygun aralığındaki Seç\'e basacak (Güncelle\'ye BASMAZ). Emin misin?')) return; }
+  } else if(MOD==='kupon'){
+    if($('kuponOlustur').checked){
+      cfg.mod=($('kuponTuru').value==='indirim')?'indirimOlustur':'kuponOlustur'; cfg.kuruMod=false;
+      Object.assign(cfg,{ kategoriAdi:($('kategoriAdi').value||'T-Shirt'), kayitliListe:$('kayitliListe').checked, kuponEsik:parseFloat($('kuponEsik').value)||650, kuponTolerans:parseFloat($('kuponTolerans').value)||0,
+        kuponTutar:parseFloat($('kuponTutar').value)||75, kuponAltLimit:parseFloat($('kuponAltLimit').value)||0,
+        kuponAdet:parseInt($('kuponAdet').value)||1000,
+        komKelimeVar:topla('kupVarInput'), komKelimeYok:topla('kupYokInput') });
+      if(!confirm('GERÇEK kupon sihirbazını dolduracak (ONAY ekranında DURUR, basmaz). Emin misin?')) return;
+    } else {
+      cfg.kuruMod=true;
+      Object.assign(cfg,{ hedefFiyat:parseFloat($('kupHedef').value)||449,
+        kuponYuvarla:parseFloat($('kupYuvarla').value)||5,
+        komKelimeVar:topla('kupVarInput'), komKelimeYok:topla('kupYokInput') });
+    }
+  }
+
+  if(cfg.otoOnay && !cfg.kuruMod){ if(!confirm('Otomatik onaylama AÇIK. Program seçtikçe kendisi Onaya Gönder yapacak. Emin misin?')) return; }
+  logEl.innerHTML=''; $('bar').style.width='0';
+  $('baslat').disabled=true; $('durdur').disabled=false;
+  sesAc(); $('durum').style.color=''; $('durum').textContent='Çalışıyor...';
+  fetch('/baslat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})
+    .then(r=>{ if(r.status===409){ alert('Zaten çalışıyor.'); $('baslat').disabled=false; $('durdur').disabled=true; } }).catch(()=>{});
+};
+$('durdur').onclick=()=>{ fetch('/durdur',{method:'POST'}); $('durum').textContent='Durduruluyor...'; };
+</script>
+</body>
+</html>
