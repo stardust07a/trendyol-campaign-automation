@@ -4,6 +4,10 @@ A local, browser-based automation tool for managing product participation in Tre
 
 > **Important:** This is an unofficial seller-side tool and is not affiliated with, endorsed by, or maintained by Trendyol. Trendyol can change its pages and rules at any time. The seller remains responsible for prices, campaign eligibility, legal compliance, and every final submission.
 
+## Author
+
+Designed and developed by **Aziz** as a real-world seller operations and browser-automation project.
+
 ## What the project does
 
 The application opens Trendyol Partner in a persistent Playwright browser and provides a local control panel at `http://localhost:5173`. The seller can define product templates, keywords, category paths, commission rules, target prices, tolerances, and campaign links. The automation then navigates the real Partner UI and performs the repetitive work.
@@ -63,6 +67,71 @@ For every campaign, the automation reads the campaign title and detail text, ide
 - `Mikro ihracata özel sepette %25`: export-customer result, evaluated after domestic campaigns
 
 The target is accepted when the calculated final customer price is within the configured percentage tolerance. Campaign formulas and eligibility still depend on the text and controls exposed by Trendyol; the tool does not call an official campaign API.
+
+## Advantageous-price automation
+
+“Advantageous” is used in two related but separate Trendyol workflows, and the application handles both:
+
+1. **Advantageous-price campaigns:** In target-campaign mode, links identified as `avantaj` are evaluated after normal/all-country campaigns and before Plus and micro-export campaigns. The campaign percentage or fixed discount is applied to each product's effective price, and the product is selected only when the result moves toward the target without falling below the allowed tolerance. The automation does not type a value into each campaign price field. It uses the approval control provided by Trendyol after the eligible variants have been selected.
+2. **Advantage badge/label page:** The commission module can open Trendyol's badge page instead of the rate-card page. It evaluates the available price/commission cards and selects the best eligible card. When no commission is shown, it searches for the highest available option inside `limit × (1 − tolerance)` to `limit`. For example, a 500 TL limit with 2% tolerance accepts an available option between 490 TL and 500 TL.
+
+The general campaign-selection mode also has an **Exclude products already marked as Advantageous Product** option. This prevents the same product from being selected for an incompatible or unnecessary additional campaign. These three behaviors are deliberately separate so the seller can use the correct definition for each Trendyol screen.
+
+## Commission / rate-card workflow
+
+The commission workflow opens Trendyol's rate-card page and reads every product's available price/commission cards. The seller first chooses the campaign week and category in Trendyol and presses the injected green start button.
+
+Product templates provide included words, excluded words, and commission bands. A band such as `≤3% → 370 TL`, `≤7% → 380 TL`, or `≤12% → 420 TL` defines the minimum acceptable price for that commission level. For each product, the program:
+
+1. Rejects products that fail the included/excluded keyword rules.
+2. Reads the current commission and all selectable price/commission cards.
+3. Rejects cards whose price is below the configured floor for that commission.
+4. Chooses the eligible card with the lowest commission.
+5. Marks an already active eligible card as **already suitable** instead of selecting it again.
+6. Writes every decision to a CSV report.
+
+The default mode is **dry/read-only** and changes nothing. In real-selection mode, the program clicks the appropriate cards but leaves **Update Selected → Update Price During Tariff** to the seller. An optional automatic approval setting can perform those final actions, so it is intentionally protected by warnings. Selection is processed in configurable batches—100 variants by default—to match the practical limits of the page.
+
+## Coupon and discount analysis
+
+The default Coupon/Discount mode is an analysis tool, not a promotion creator. It reads customer prices from the rate-card results, applies the product template's keyword filters, and compares every matching product with the target price.
+
+It calculates:
+
+- the average customer price of all matching products;
+- the number of products still above the target;
+- the individual percentage each product would need;
+- a suggested common discount percentage, rounded to the configured step (5% by default);
+- the estimated price after that suggested percentage.
+
+The generated CSV flags products that are already below the target, products that would fall below the target, and products for which the suggested discount is insufficient. This mode never creates a coupon or discount and is intended to be reviewed before using the real creation workflows.
+
+## Real coupon creation
+
+The coupon creator opens Trendyol's coupon wizard and prepares a product-specific coupon. Eligibility uses this formula:
+
+```text
+minimum eligible price = threshold × (1 − tolerance / 100)
+```
+
+For example, a 650 TL threshold with 2% tolerance selects products whose effective Plus/customer price is at least 637 TL. The workflow:
+
+1. Chooses the product coupon and “earn from product” options.
+2. Chooses **specific products**.
+3. Selects the configured Trendyol category automatically.
+4. Reads effective product prices, applies included/excluded keywords, and marks eligible products.
+5. Fills coupon amount, shopping lower limit, and coupon quantity.
+6. Advances to the final confirmation screen and **stops without confirming**.
+
+The seller reviews the prepared coupon and performs the final approval manually.
+
+## Basket / net-discount creation
+
+The basket-discount creator opens Trendyol's basket-promotion wizard, chooses **Net Discount** and **Specific Products**, and prepares a fixed TRY discount. It uses the same threshold/tolerance eligibility formula as coupon creation, fills the discount amount, order quantity limit, and promotion name, then stops before clicking **Create Discount**.
+
+Category selection on this screen currently uses a guided manual checkpoint because its modal behaves differently from the coupon category control. This is listed as a limitation rather than hidden behind an unreliable automatic click.
+
+Coupon and basket-discount creation can share the same saved product list. On the first run, **Same products** is disabled and the selected content IDs are stored locally. On the second workflow it can be enabled, ensuring that—when desired—the exact same products receive both the coupon and the net discount. This memory stays under `veriler/hafiza/` and is not published to GitHub.
 
 ## Requirements
 
@@ -194,4 +263,4 @@ Generated artifacts were moved into `veriler/raporlar`, `veriler/loglar`, and `v
 
 ## License
 
-No open-source license is granted by default. All rights are reserved by the repository owner.
+No open-source license is granted by default. All rights are reserved by **Aziz**.
